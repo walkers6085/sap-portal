@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SAP Quality Gate Portal
 
-## Getting Started
+Портал предпродакшн-контроля готовности SAP-задач Jira и технических спецификаций Confluence перед передачей в разработку.
 
-First, run the development server:
+## Возможности
+
+- Синхронизация задач из **Jira Data Center / Server** (`live`) или встроенного набора тестовых SAP-задач (`mock`).
+- Проверка технических спецификаций в **Confluence Data Center / Server** (Comala Document Management, Page Approval или Labels): наличие страницы, статус согласования, актуальность согласованной версии, обязательные разделы.
+- Настраиваемый движок правил Quality Gate (`BLOCKER` / `WARNING`) с автоматическим пересчётом оценок.
+- Действия из карточки задачи: повторная проверка, отправка отчёта Quality Gate комментарием в Jira, перевод в `Ready for Development` (блокируется при невыполненных `BLOCKER`-правилах), а также mock-согласование для демонстрации.
+
+## Стек
+
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4
+- Prisma ORM + SQLite
+- Zod, Lucide React, Vitest
+
+## Быстрый старт
 
 ```bash
+npm install
+cp .env.example .env
+npx prisma db push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+По умолчанию в `.env` включён `INTEGRATION_MODE="mock"` — портал автоматически заполнит БД тестовыми задачами и правилами при первом открытии.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Для подключения к реальным Jira/Confluence Data Center установите в `.env`:
+- `INTEGRATION_MODE="live"`
+- `JIRA_BASE_URL`, `JIRA_PAT`, `JIRA_JQL`
+- `CONFLUENCE_BASE_URL`, `CONFLUENCE_PAT`, `CONFLUENCE_APPROVAL_PROVIDER` (`comala` | `page-approval` | `label`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Скрипты
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — запуск dev-сервера
+- `npm run build` — production-сборка
+- `npm run start` — запуск production-сервера
+- `npm run lint` — проверка ESLint
+- `npm test` — unit-тесты Vitest

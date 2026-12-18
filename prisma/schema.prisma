@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model SapIssue {
+  id               String              @id @default(cuid())
+  jiraKey          String              @unique
+  summary          String
+  issueType        String
+  status           String
+  priority         String
+  assigneeName     String?
+  assigneeKey      String?
+  epicKey          String?
+  epicName         String?
+  storyKey         String?
+  storySummary     String?
+  sapModule        String?
+  storyPoints      Float?
+  description      String?
+  jiraUrl          String
+  confluenceUrl    String?
+  confluencePageId String?
+  gateStatus       String              @default("NEEDS_FIX") // READY | PENDING_APPROVAL | NEEDS_FIX
+  gateScore        Int                 @default(0)
+  passedRules      Int                 @default(0)
+  totalRules       Int                 @default(0)
+  jiraUpdatedAt    DateTime?
+  lastSyncedAt     DateTime            @default(now())
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  confluenceApproval ConfluenceApproval?
+  validations        ValidationResult[]
+  actions            ActionLog[]
+}
+
+model ConfluenceApproval {
+  id              String   @id @default(cuid())
+  issueId         String   @unique
+  issue           SapIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  pageId          String
+  title           String
+  spaceKey        String
+  pageUrl         String
+  authorName      String?
+  currentVersion  Int      @default(1)
+  approvedVersion Int?
+  workflowState   String   // Approved | In Progress | Draft | Rejected | Unknown
+  isApproved      Boolean  @default(false)
+  provider        String   // comala | page-approval | label | mock
+  approversJson   String   @default("[]")
+  sectionsJson    String   @default("[]")
+  checkedAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ValidationResult {
+  id        String   @id @default(cuid())
+  issueId   String
+  issue     SapIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  ruleCode  String
+  ruleTitle String
+  severity  String   // BLOCKER | WARNING
+  passed    Boolean
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([issueId])
+}
+
+model GateRuleConfig {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  title       String
+  description String
+  enabled     Boolean  @default(true)
+  severity    String   @default("BLOCKER") // BLOCKER | WARNING
+  sortOrder   Int      @default(0)
+  configJson  String   @default("{}")
+  updatedAt   DateTime @updatedAt
+}
+
+model SyncLog {
+  id          String   @id @default(cuid())
+  mode        String   // mock | live
+  issuesCount Int      @default(0)
+  readyCount  Int      @default(0)
+  status      String   // SUCCESS | ERROR
+  message     String?
+  createdAt   DateTime @default(now())
+}
+
+model ActionLog {
+  id        String   @id @default(cuid())
+  issueId   String
+  issue     SapIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  action    String   // ADVANCE_JIRA | COMMENT_JIRA | MOCK_APPROVE | RECHECK
+  actor     String   @default("SAP Lead")
+  details   String
+  createdAt DateTime @default(now())
+
+  @@index([issueId])
+}
